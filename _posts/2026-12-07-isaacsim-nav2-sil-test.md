@@ -15,6 +15,8 @@ spacious: true
 .content figure { margin: 18px 0; text-align: center; }
 .content figure img { max-width: 100%; height: auto; border: 1px solid #e6dde0; border-radius: 10px; }
 .content figure.narrow img { max-width: 360px; width: 100%; }
+.content figure video { width: 100%; height: auto; border-radius: 10px; display: block; }
+.content figcaption { margin-top: 6px; font-size: 16px; color: #6b5a60; }
 .content td, .content th { word-break: keep-all; overflow-wrap: normal; }
 .content td code { white-space: nowrap; }
 @media (max-width: 560px) { .content th, .content td { padding: 7px 5px; font-size: 16px; } }
@@ -92,6 +94,8 @@ Nav2도 로봇마다 한 벌씩, 같은 이름표로 띄워요. 그러면 `/cart
 
 창 제목에는 로봇 이름 대신 임시 설정 파일 이름이 나와요. 어느 창이 어느 로봇인지는 지도 위 로봇 위치로 구별하면 돼요.
 
+<figure><video src="/assets/img/isaacsim-nav2-sil/two-robots-nav2.mp4" poster="/assets/img/isaacsim-nav2-sil/two-robots-nav2.jpg" autoplay loop muted playsinline width="960" height="518" aria-label="창고를 비스듬히 내려다본 장면. 왼쪽의 carter1과 오른쪽의 carter2가 각자 출발해 창고 안쪽의 서로 다른 목적지까지 동시에 자율주행함"></video><figcaption>carter1(왼쪽)과 carter2(오른쪽)가 각자의 Nav2로 동시에 목적지까지 가요 (2배속)</figcaption></figure>
+
 ## <span class="no">4</span> ROS 2 명령으로 시뮬레이터 조종하기
 
 Simulation Interfaces는 ROS 2에서 시뮬레이터를 다루는 표준 서비스 모음이에요. Isaac Sim은 Simulation Control 확장으로 이 표준을 지원하고, 실행할 때 `--/isaac/startup/ros_sim_control_extension=True`를 붙이면 켜져요.
@@ -115,7 +119,13 @@ ros2 service call /spawn_entity simulation_interfaces/srv/SpawnEntity \
                           orientation: {w: 1.0}}}}"
 ```
 
+위치를 로봇 상자 위로 주면 큐브가 상자 안으로 떨어져요. 6절의 자동 시험이 「조건 만들기」에서 하는 일이 바로 이거예요.
+
+<figure><video src="/assets/img/isaacsim-nav2-sil/cube-spawn-bin.mp4" poster="/assets/img/isaacsim-nav2-sil/cube-spawn-bin.jpg" autoplay loop muted playsinline width="960" height="518" aria-label="Nova Carter 앞의 분홍 상자 위 공중에 큐브가 나타나 상자 안으로 떨어짐"></video><figcaption>/spawn_entity 한 번으로 상자 위에 나타난 큐브</figcaption></figure>
+
 로봇을 소환할 때 `entity_namespace: 'limo1'`을 넣으면 소환과 동시에 이름표가 붙어서 `/limo1/cmd_vel` 같은 토픽이 생겨요.
+
+카메라도 엔티티라서 `/set_entity_state`로 옮길 수 있어요. 이 글의 영상은 장면에 있는 카메라를 이 서비스로 로봇 뒤에 계속 옮겨 가며 찍었어요.
 
 ### 로봇이 마지막 명령을 계속 기억해요
 
@@ -147,7 +157,9 @@ ros2 topic pub --once /limo1/cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.0}}
 4. **실행:** Nav2로 목적지까지 자율주행
 5. **판정:** 도착했고 큐브가 상자 안(중심에서 0.25 m 안)에 남아 있으면 PASS
 
-목적지 세 곳으로 한 번씩 돌린 결과예요.
+<figure><video src="/assets/img/isaacsim-nav2-sil/sil-test-carter2.mp4" poster="/assets/img/isaacsim-nav2-sil/sil-test-carter2.jpg" autoplay loop muted playsinline width="960" height="518" aria-label="carter2 뒤를 따라가는 카메라 장면. 출발점으로 순간이동한 로봇이 상자에 큐브를 싣고 테이블 옆을 지나 창고 벽 쪽 목적지까지 감"></video><figcaption>carter2 시험 한 번: 순간이동 → 큐브 싣기 → (7, 10)까지 57.6초, 큐브-상자 0.04 m로 PASS (3배속)</figcaption></figure>
+
+carter1로 목적지 세 곳을 한 번씩 돌린 결과예요.
 
 | 목적지 | Nav2 | 시간 | 큐브 거리 | 판정 |
 |---|---|---|---|---|

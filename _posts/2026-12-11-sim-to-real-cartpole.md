@@ -13,7 +13,7 @@ spacious: true
 .content th, .content td { border-bottom: 1px solid #e6dde0; padding: 8px 10px; text-align: left; vertical-align: top; }
 .content thead { background: #fbf1f4; }
 .content figure { margin: 18px 0; }
-.content figure img { width: 100%; height: auto; }
+.content figure img, .content figure video { width: 100%; height: auto; }
 .content figcaption { margin-top: 6px; font-size: 16px; text-align: center; }
 .content td, .content th { word-break: keep-all; overflow-wrap: normal; }
 .content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
@@ -105,9 +105,11 @@ cfg.scene.robot = cfg.scene.robot.replace(
 선 비율    0   2   0
 ```
 
+<figure><video src="/assets/img/sim-to-real-cartpole/delay-33ms-side-by-side.mp4" poster="/assets/img/sim-to-real-cartpole/delay-33ms-poster.png" autoplay loop muted playsinline width="960" height="650" aria-label="지연 33 ms 세상에서 같은 자세로 출발한 두 CartPole. 위의 지연 없이 학습한 정책은 막대를 좌우로 크게 흔들며 끝까지 세우지 못하고, 아래의 33 ms로 학습한 정책은 곧 막대를 세워 멈춰요"></video><figcaption>Isaac Sim 화면 · 같은 지연 33 ms 세상에서 5초</figcaption></figure>
+
 <figure><img src="/assets/img/sim-to-real-cartpole/trace-33ms.png" alt="지연 33 ms 세상에서 같은 자세로 출발했을 때 막대 각도. 지연 없이 학습한 정책은 5초 내내 약 ±30도로 흔들리고, 33 ms로 학습한 정책은 0.2초 안에 ±11.5도 띠 안으로 들어와 머물러요" width="1483" height="482"></figure>
 
-같은 자세(막대 28°)에서 출발해도 지연 없이 학습한 정책(주황)은 5초 내내 약 ±30° 사이를 오가요. 띠를 잠깐 지나가기는 해도 머물지 못해요. 지연이 있으면 지금 내린 명령이 몇 step 뒤에 닿아요.
+영상은 같은 실험을 Isaac Sim 화면으로 찍은 거예요. 아래 그래프는 그 막대 각도예요. 같은 자세(막대 28°)에서 출발해도 지연 없이 학습한 정책(주황)은 5초 내내 약 ±30° 사이를 오가요. 띠를 잠깐 지나가기는 해도 머물지 못해요. 지연이 있으면 지금 내린 명령이 몇 step 뒤에 닿아요.
 
 $$x_{t+1} = f(x_t, \, a_{t-d})$$
 
@@ -145,6 +147,8 @@ $$\max_{\pi} \; \mathbb{E}_{d \sim U(a,\,b)}\Big[\mathbb{E}_{p_d}\big[\textstyle
 $$d \sim U(a, b)$$는 지연 $$d$$를 $$a$$와 $$b$$ 사이에서 고르게 뽑는다는 뜻이에요. Isaac Lab에서는 2절 코드의 `min_delay=0, max_delay=6`처럼 두 숫자만 다르게 쓰면 돼요. 리셋할 때마다 4,096대가 0과 6 step 사이 정수 중 하나를 각자 따로 뽑아요.
 
 <figure><img src="/assets/img/sim-to-real-cartpole/robust.png" alt="평가 지연에 따른 선 비율. 지연 없이 학습한 정책은 33 ms에서 0%로 떨어지고, 33 ms로 학습한 정책은 67 ms까지, 0~50 ms 범위 정책은 75 ms까지 버텨요. 0~83 ms 범위 정책은 100 ms에서도 81%예요. 아래 막대는 학습 때 겪은 지연 범위예요" width="1483" height="583"></figure>
+
+<figure><video src="/assets/img/sim-to-real-cartpole/delay-grid.mp4" poster="/assets/img/sim-to-real-cartpole/delay-grid-poster.png" autoplay loop muted playsinline width="960" height="390" aria-label="지연 0, 33, 67 ms 세상에서 두 정책. 지연 없이 학습한 정책은 0 ms에서만 서고 33 ms에서는 흔들리며 67 ms에서는 막대가 쓰러져요. 0~83 ms 범위로 학습한 정책은 세 세상 모두에서 서요"></video><figcaption>Isaac Sim 화면 · 위는 지연 없이 학습, 아래는 0~83 ms 범위로 학습</figcaption></figure>
 
 | 학습한 지연 | 100% 근처로 버틴 범위 | 100 ms에서 |
 |---|---|---|

@@ -138,7 +138,7 @@ In robotics the two methods are chosen to match the task.
 | Examples | Walking, balancing | Tidying objects, cooking |
 | Reward formula | Easy to write (don't fall, speed) | Hard to write |
 | Simulation | Many successful sim-to-real transfers (needs domain randomization) | Contact is complex, so sim matches reality poorly |
-| Cost | Tens of millions of GPU trials | Demonstrations collected by people |
+| Cost | Tens of millions of GPU trials | Demos collected by people |
 
 That is why humanoids are often thought of as split: the lower body (walking) with reinforcement learning, the upper body (hand work) with imitation learning. The line is blurry. [DeepMimic](https://arxiv.org/abs/1804.02717) runs reinforcement learning with a **reward** that includes how well the character tracks a reference motion (usually motion capture). There, the demonstration goes into the reward formula instead of serving as the action label.
 
